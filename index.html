@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#f6f7fb; --glow:#e3eafa; --card:#ffffff; --ink:#16171a; --mute:#6b6f78; --line:#e6e8ee; --soft:#eaf0fb; --soft2:#f3f6fd; --shadow:rgba(61,90,153,.08); --accent:#3d5a99; --focus:#3d5a99; --icon:#3d5a99; --btn:linear-gradient(180deg,#4a68aa,#3d5a99); --btnink:#fff; --btnicon:#fff; --btnshadow:rgba(61,90,153,.32); --bar:linear-gradient(90deg,#6f8bd0,#3d5a99); --okbg:#3d5a99; --okink:#fff; --donebg:linear-gradient(145deg,#5c79bd,#3d5a99); --doneink:#fff; --body:Outfit; --head:Outfit; --headw:700; --bad:#b0403a; --bad-soft:#fbe9e7; }
+  :root { --bg:#f6f7fb; --glow:#e3eafa; --card:#ffffff; --ink:#16171a; --mute:#6b6f78; --line:#e6e8ee; --soft:#eaf0fb; --soft2:#f3f6fd; --shadow:rgba(61,90,153,.08); --accent:#3d5a99; --focus:#3d5a99; --icon:#3d5a99; --btn:linear-gradient(180deg,#4a68aa,#3d5a99); --btnink:#fff; --btnicon:#fff; --btnshadow:rgba(61,90,153,.32); --bar:linear-gradient(90deg,#6f8bd0,#3d5a99); --okbg:#3d5a99; --okink:#fff; --donebg:linear-gradient(145deg,#5c79bd,#3d5a99); --doneink:#fff; --tagon:#3d5a99; --tagonink:#fff; --body:Outfit; --head:Outfit; --headw:700; --bad:#b0403a; --bad-soft:#fbe9e7; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; background:radial-gradient(1100px 480px at 50% -140px, var(--glow) 0%, var(--bg) 62%); background-color:var(--bg); color:var(--ink); font-family:var(--body),-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:16px; line-height:1.45; min-height:100vh; }
   .wrap { max-width:480px; margin:0 auto; padding:26px 16px 60px; }
@@ -56,6 +56,18 @@
   @keyframes pop { 0% { transform:scale(.6); opacity:0 } 70% { transform:scale(1.08) } 100% { transform:scale(1); opacity:1 } }
   .doneT { font-size:25px; font-weight:var(--headw); margin:0 0 6px; }
   .errd { display:none; margin-top:10px; font-size:12px; color:var(--mute); word-break:break-word; }
+
+  .tile .tag { position:absolute; left:5px; right:5px; bottom:5px; border:0; border-radius:9px; padding:4px 6px; font-family:inherit; font-size:11px; font-weight:600; line-height:1.2; background:rgba(255,255,255,.92); color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.18); }
+  .tile .tag.on { background:var(--tagon); color:var(--tagonink); }
+  .tile .tagged { position:absolute; left:5px; right:5px; bottom:14px; font-size:10px; font-weight:700; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.6); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #sheetBack { display:none; position:fixed; inset:0; background:rgba(20,24,31,.45); z-index:20; }
+  #tagSheet { display:none; position:fixed; left:0; right:0; bottom:0; z-index:21; background:#fff; border-radius:22px 22px 0 0; padding:18px 16px 26px; max-width:520px; margin:0 auto; box-shadow:0 -10px 30px rgba(0,0,0,.18); }
+  #tagSheet h3 { margin:0 0 4px; font-family:var(--head),var(--body),sans-serif; font-size:19px; }
+  .chips { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0 12px; }
+  .chip { padding:13px 10px; border:1.5px solid var(--line); border-radius:14px; background:var(--soft2); color:var(--ink); font-family:inherit; font-size:15px; font-weight:600; cursor:pointer; }
+  .chip.on { border-color:var(--focus); background:#fff; box-shadow:inset 0 0 0 1px var(--focus); }
+  .allrow { display:flex; align-items:center; gap:10px; font-size:15px; margin:4px 2px 12px; }
+  .allrow input { width:20px; height:20px; accent-color:var(--focus); }
 </style>
 </head>
 <body>
@@ -94,7 +106,7 @@
 
   <div class="card" id="review">
     <div class="count" id="revCount"></div>
-    <div class="note">Tap &times; to remove any you don't want.</div>
+    <div class="note">Tap &times; to remove one. Tap a photo to tag it (optional).</div>
     <div class="grid" id="revGrid"></div>
     <button class="btn" id="sendBtn" type="button">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--btnicon)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>
@@ -119,6 +131,16 @@
     <button class="link" id="moreBtn" type="button">Send more photos</button>
   </div>
 </div>
+
+
+  <div id="sheetBack"></div>
+  <div id="tagSheet" role="dialog" aria-label="Tag this photo">
+    <h3>What is this?</h3>
+    <div class="note">Optional. It helps us file it in the right place.</div>
+    <div class="chips" id="chips"></div>
+    <label class="allrow"><input type="checkbox" id="tagAll"> Use for all photos</label>
+    <button class="link" id="noTag" type="button" style="margin-top:0">No tag</button>
+  </div>
 
 <script>
 var API = 'https://script.google.com/macros/s/AKfycby298actY4xdBiV9vL5Q_CS4H9mk62JCecLT4LYwx_khs40Iifr_z6OVfazNqDCEOef/exec';
@@ -172,6 +194,29 @@ el('files').addEventListener('change', function () {
   show('start', false); show('done', false); show('status', false); show('review', true);
 });
 
+
+var TAGS = [['job','Job photo'],['before','Before and after'],['team','Team'],['logo','Logo'],['badge','Badge'],['review','Review video'],['video','Video'],['other','Other']];
+var TAG_LABEL = {}; TAGS.forEach(function (t) { TAG_LABEL[t[0]] = t[1]; });
+var tagIndex = -1;
+TAGS.forEach(function (t) {
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t[1]; b.setAttribute('data-tag', t[0]);
+  b.addEventListener('click', function () { setTag(t[0]); });
+  el('chips').appendChild(b);
+});
+function openSheet(i) {
+  tagIndex = i; el('tagAll').checked = false;
+  Array.prototype.forEach.call(el('chips').children, function (c) { c.classList.toggle('on', c.getAttribute('data-tag') === picked[i].tag); });
+  show('sheetBack', true); show('tagSheet', true);
+}
+function closeSheet() { show('sheetBack', false); show('tagSheet', false); tagIndex = -1; }
+function setTag(tag) {
+  if (tagIndex < 0) return;
+  if (el('tagAll').checked) picked.forEach(function (p) { p.tag = tag; }); else picked[tagIndex].tag = tag;
+  closeSheet(); renderReview();
+}
+el('noTag').addEventListener('click', function () { setTag(''); });
+el('sheetBack').addEventListener('click', closeSheet);
+
 function tileHTML(p) {
   return p.url ? '<img alt="" src="' + p.url + '">' :
     '<div class="vid"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--icon)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></svg></div>';
@@ -182,7 +227,10 @@ function renderReview() {
   var g = el('revGrid'); g.innerHTML = '';
   picked.forEach(function (p, i) {
     var t = document.createElement('div'); t.className = 'tile';
-    t.innerHTML = tileHTML(p) + '<button class="x" type="button" aria-label="Remove">&times;</button>';
+    t.innerHTML = tileHTML(p) + '<button class="x" type="button" aria-label="Remove">&times;</button>' +
+      '<button class="tag' + (p.tag ? ' on' : '') + '" type="button">' + (p.tag ? TAG_LABEL[p.tag] : '+ Tag') + '</button>';
+    t.querySelector('.tag').addEventListener('click', function () { openSheet(i); });
+    t.querySelector('img, .vid').addEventListener('click', function () { openSheet(i); });
     t.querySelector('.x').addEventListener('click', function () {
       if (p.url) URL.revokeObjectURL(p.url);
       picked.splice(i, 1);
@@ -202,7 +250,8 @@ el('sendBtn').addEventListener('click', function () {
     var t = document.createElement('div'); t.className = 'tile';
     t.innerHTML = tileHTML(p) + '<div class="veil"></div><div class="tp"><i></i></div><div class="ok">&#10003;</div>';
     el('grid').appendChild(t);
-    items.push({ file: p.file, tile: t, sent: 0 });
+    if (p.tag) t.insertAdjacentHTML('beforeend', '<div class="tagged">' + TAG_LABEL[p.tag] + '</div>');
+    items.push({ file: p.file, tile: t, sent: 0, tag: p.tag || '' });
     totalBytes += p.file.size;
   });
   picked = [];
@@ -219,7 +268,7 @@ function pump() {
 
 function start(it, tries) {
   if (tries === 0) active++;
-  api({ action: 'start', business: business(), fileName: it.file.name, mimeType: it.file.type, size: it.file.size, who: who() },
+  api({ action: 'start', business: business(), fileName: it.file.name, mimeType: it.file.type, size: it.file.size, who: who(), tag: it.tag },
     function (d) { it.session = d.session; sendPart(it, 0, 0); },
     function (err) { if (tries < 3) setTimeout(function () { start(it, tries + 1); }, 1500 * (tries + 1)); else { report('start', err); fail(it); } });
 }
