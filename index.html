@@ -102,7 +102,7 @@
     <div class="err" id="err"></div>
   </div>
 
-  <input type="file" id="files" multiple accept="image/*,video/*">
+  <input type="file" id="files" multiple accept="image/*,video/*,.svg,.pdf,.ai,.eps,.psd,.zip">
 
   <div class="card" id="review">
     <div class="count" id="revCount"></div>
@@ -190,19 +190,41 @@ el('files').addEventListener('change', function () {
   this.value = '';
   list.forEach(function (f) { if (f.size) picked.push({ file: f, url: /^image\//.test(f.type) ? URL.createObjectURL(f) : '' }); });
   if (!picked.length) return;
+  loadTags();
   renderReview();
   show('start', false); show('done', false); show('status', false); show('review', true);
 });
 
 
+// Tags = the client's own folder names (loaded once we know the business).
+// Until then, or if the business is not recognised, these defaults are used.
 var TAGS = [['job','Job photo'],['before','Before and after'],['team','Team'],['logo','Logo'],['badge','Badge'],['review','Review video'],['video','Video'],['other','Other']];
-var TAG_LABEL = {}; TAGS.forEach(function (t) { TAG_LABEL[t[0]] = t[1]; });
+var TAG_LABEL = {};
 var tagIndex = -1;
-TAGS.forEach(function (t) {
-  var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t[1]; b.setAttribute('data-tag', t[0]);
-  b.addEventListener('click', function () { setTag(t[0]); });
-  el('chips').appendChild(b);
-});
+function buildChips(list) {
+  TAG_LABEL = {}; el('chips').innerHTML = '';
+  list.forEach(function (t) {
+    TAG_LABEL[t[0]] = t[1];
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t[1]; b.setAttribute('data-tag', t[0]);
+    b.addEventListener('click', function () { setTag(t[0]); });
+    el('chips').appendChild(b);
+  });
+}
+buildChips(TAGS);
+var tagsFor = '';
+function loadTags() {
+  var b = business();
+  if (!b || b === tagsFor) return;
+  tagsFor = b;
+  api({ action: 'tags', business: b }, function (d) {
+    if (b !== tagsFor || !d.tags || !d.tags.length) return;
+    buildChips(d.tags.map(function (n) { return [n, n]; }));
+    if (picked.length) renderReview();
+  }, function () {});
+}
+el('biz').addEventListener('change', loadTags);
+el('biz').addEventListener('blur', loadTags);
+function tagLabel(t) { return TAG_LABEL[t] || t; }
 function openSheet(i) {
   tagIndex = i; el('tagAll').checked = false;
   Array.prototype.forEach.call(el('chips').children, function (c) { c.classList.toggle('on', c.getAttribute('data-tag') === picked[i].tag); });
@@ -218,17 +240,21 @@ el('noTag').addEventListener('click', function () { setTag(''); });
 el('sheetBack').addEventListener('click', closeSheet);
 
 function tileHTML(p) {
+  if (!p.url && !/^video\//.test(p.file.type)) {
+    var ext = (p.file.name.split('.').pop() || 'file').slice(0, 5).toUpperCase();
+    return '<div class="vid"><div style="text-align:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--icon)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><div style="font-size:11px;font-weight:700;color:var(--icon)">' + ext + '</div></div></div>';
+  }
   return p.url ? '<img alt="" src="' + p.url + '">' :
     '<div class="vid"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--icon)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></svg></div>';
 }
-function plural(n) { return n === 1 ? '1 photo' : n + ' photos'; }
+function plural(n) { return n === 1 ? '1 file' : n + ' files'; }
 
 function renderReview() {
   var g = el('revGrid'); g.innerHTML = '';
   picked.forEach(function (p, i) {
     var t = document.createElement('div'); t.className = 'tile';
     t.innerHTML = tileHTML(p) + '<button class="x" type="button" aria-label="Remove">&times;</button>' +
-      '<button class="tag' + (p.tag ? ' on' : '') + '" type="button">' + (p.tag ? TAG_LABEL[p.tag] : '+ Tag') + '</button>';
+      '<button class="tag' + (p.tag ? ' on' : '') + '" type="button">' + (p.tag ? tagLabel(p.tag) : '+ Tag') + '</button>';
     t.querySelector('.tag').addEventListener('click', function () { openSheet(i); });
     t.querySelector('img, .vid').addEventListener('click', function () { openSheet(i); });
     t.querySelector('.x').addEventListener('click', function () {
@@ -250,7 +276,7 @@ el('sendBtn').addEventListener('click', function () {
     var t = document.createElement('div'); t.className = 'tile';
     t.innerHTML = tileHTML(p) + '<div class="veil"></div><div class="tp"><i></i></div><div class="ok">&#10003;</div>';
     el('grid').appendChild(t);
-    if (p.tag) t.insertAdjacentHTML('beforeend', '<div class="tagged">' + TAG_LABEL[p.tag] + '</div>');
+    if (p.tag) t.insertAdjacentHTML('beforeend', '<div class="tagged">' + tagLabel(p.tag) + '</div>');
     items.push({ file: p.file, tile: t, sent: 0, tag: p.tag || '' });
     totalBytes += p.file.size;
   });
